@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>IvaroVolt</AssemblyName>
+    <RootNamespace>IvaroVolt</RootNamespace>
+    <Version>0.5.0</Version>
+    <Product>IvaroVolt</Product>
+    <AssemblyTitle>IvaroVolt</AssemblyTitle>
+    <Description>Batería de ratones y audífonos inalámbricos en la bandeja de Windows</Description>
+    <Authors>Fernando</Authors>
+    <Company>Fernando</Company>
+    <Copyright>© 2026 Fernando</Copyright>
+    <ApplicationIcon>assets\ivarovolt.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+
+    <!-- Un único .exe que no necesita instalar nada (ni .NET ni Python) -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+
+    <!-- Menos hilos y memoria en segundo plano: una app de bandeja no necesita el GC concurrente ni PGO dinámico -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <AutoreleasePoolSupport>false</AutoreleasePoolSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- System.Windows.Forms también define LinkState -->
+    <Using Include="IvaroVolt.Devices.LinkState" Alias="LinkState" />
+    <InternalsVisibleTo Include="IvaroVolt.Tests" />
+    <Compile Remove="tests\**" />
+    <EmbeddedResource Include="assets\ivaro-mark.png" LogicalName="IvaroVolt.ivaro-mark.png" />
+  </ItemGroup>
+
+</Project>

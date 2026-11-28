@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "📘 Guía de uso / User guide"
+    url: https://github.com/fernandorc021-web/IvaroVolt/blob/main/docs/GUIA-DE-USO.md
+    about: "Instalación, ajustes y solución de problemas. / Install, settings and troubleshooting."

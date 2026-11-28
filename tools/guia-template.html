@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IvaroVolt — Guía</title>
+<link rel="icon" href="data:image/png;base64,{{ICON}}">
+<style>
+  :root {
+    --bg: #f6f7f6; --card: #ffffff; --fg: #121614; --muted: #5d6661; --line: #e3e7e4;
+    --green: #16a34a; --green-soft: #dcfce7; --amber: #d97706; --red: #dc2626; --blue: #2563eb; --gray: #6b7280;
+    --code: #eef1ef; --brand: #101512;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d110f; --card: #161b18; --fg: #e9eeeb; --muted: #9aa49f; --line: #26302b;
+      --green-soft: #12301d; --code: #1f2622;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    background: linear-gradient(135deg, #222a26, #0b0f0d); color: #fff;
+    padding: 48px 16px 40px; text-align: center;
+  }
+  header img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  header h1 { margin: 16px 0 4px; font-size: 2.2rem; letter-spacing: .02em; }
+  header p { margin: 0; color: #b8c2bc; }
+  header .by { margin-top: 10px; font-size: .9rem; color: #86efac; }
+  nav {
+    position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line);
+    display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; padding: 8px 16px;
+  }
+  nav a {
+    color: var(--fg); text-decoration: none; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+  }
+  nav a:hover { background: var(--green-soft); color: var(--green); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px 28px 20px; margin: 24px 0; scroll-margin-top: 64px;
+  }
+  h2 { margin: 0 0 4px; font-size: 1.6rem; }
+  h2 + .lead { margin-top: 0; color: var(--muted); }
+  h3 { margin: 28px 0 8px; font-size: 1.15rem; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 2px 0 14px 48px; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--green); color: #fff; font-weight: 700; display: grid; place-items: center;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: .95rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+  .table-wrap { overflow-x: auto; }
+  code, kbd {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: var(--code);
+    padding: 1px 6px; border-radius: 6px;
+  }
+  pre {
+    background: var(--code); padding: 14px 16px; border-radius: 10px; overflow-x: auto;
+    font: 13px/1.5 Consolas, "Cascadia Mono", monospace;
+  }
+  .note {
+    border-left: 4px solid var(--green); background: var(--green-soft); padding: 12px 16px;
+    border-radius: 0 10px 10px 0; margin: 16px 0;
+  }
+  .note.warn { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+  .chip {
+    display: inline-grid; place-items: center; min-width: 38px; height: 28px; padding: 0 6px; border-radius: 7px;
+    color: #fff; font-weight: 700; font-size: .9rem;
+  }
+  .g { background: var(--green); } .a { background: var(--amber); } .r { background: var(--red); }
+  .b { background: var(--blue); } .x { background: var(--gray); }
+  .shot { display: block; margin: 16px auto; max-width: 100%; border-radius: 12px; border: 1px solid var(--line);
+    box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  figure { margin: 0; text-align: center; }
+  figcaption { color: var(--muted); font-size: .9rem; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 12px 0; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile b { display: block; margin-bottom: 4px; }
+  .tile p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .diagram {
+    font: 13px/1.45 Consolas, "Cascadia Mono", monospace; white-space: pre; overflow-x: auto;
+    background: var(--code); padding: 14px 16px; border-radius: 10px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 0 16px 40px; }
+  @media (max-width: 560px) { section { padding: 20px 16px 12px; } header h1 { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/png;base64,{{ICON}}" alt="Logo de IvaroVolt">
+  <h1>IvaroVolt</h1>
+  <p>La batería de tu ratón y tus audífonos inalámbricos, junto al reloj de Windows.</p>
+  <div class="by">Versión {{VERSION}} · Creado por Fernando</div>
+</header>
+
+<nav>
+  <a href="#instalar">Instalación</a>
+  <a href="#usar">Uso</a>
+  <a href="#ajustes">Ajustes</a>
+  <a href="#problemas">Problemas</a>
+  <a href="#funciona">Cómo funciona</a>
+</nav>
+
+<main>
+
+<!-- ======================= INSTALACIÓN ======================= -->
+<section id="instalar">
+  <h2>Instalación</h2>
+  <p class="lead">No hay instalador ni nada que descargar aparte: es un solo archivo, <code>IvaroVolt.exe</code>.</p>
+
+  <ol class="steps">
+    <li><b>Copia la carpeta</b> a un lugar donde vaya a quedarse, por ejemplo <code>Documentos\IvaroVolt</code>.
+      Evita dejarla en <i>Descargas</i> si vas a activar «Iniciar con Windows».</li>
+    <li><b>Abre <code>IvaroVolt.exe</code></b> con doble clic.</li>
+    <li>Si aparece <b>«Windows protegió su PC»</b>, pulsa <b>Más información → Ejecutar de todas formas</b>.
+      Sale porque el programa no tiene una firma digital de pago; solo pasa la primera vez.</li>
+    <li><b>No se abre ninguna ventana:</b> IvaroVolt vive junto al reloj, en el área de notificación.</li>
+  </ol>
+
+  <h3>Prepara tus dispositivos</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Dispositivo</th><th>Qué hacer</th></tr>
+    <tr><td><b>Logitech</b> (receptores LIGHTSPEED, Unifying, Bolt; audífonos G)</td><td>Conecta el receptor: se detectan todos los dispositivos emparejados. Puede convivir con G HUB.</td></tr>
+    <tr><td><b>Razer</b> (HyperSpeed y por cable)</td><td>Conecta el receptor o el cable. Synapse o un programa RGB abierto pueden retrasar la lectura.</td></tr>
+    <tr><td><b>HyperX</b> (Haste 2, Cloud II/III/III S/Alpha inalámbricos)</td><td>Conecta el receptor y enciende el dispositivo.</td></tr>
+    <tr><td><b>WLMOUSE Beast X Pro</b></td><td>Conecta el receptor 2.4 GHz o el cable USB. Sirve cualquiera de los dos.</td></tr>
+    <tr><td><b>MCHOSE V9 Turbo+</b></td><td>Conecta su receptor USB y pon el audífono en <b>modo 2.4 GHz</b> (no Bluetooth).</td></tr>
+    <tr><td><b>Mandos de Xbox</b></td><td>USB, adaptador inalámbrico de Xbox o Bluetooth. Porcentaje exacto.</td></tr>
+    <tr><td><b>Mandos de PlayStation</b> (DualSense, DualShock 4)</td><td>Por USB siempre; por Bluetooth, mientras un juego o Steam usan el mando.</td></tr>
+    <tr><td><b>Mandos GameSir</b></td><td>Conecta el receptor 2.4 GHz y cierra GameSir Connect.</td></tr>
+    <tr><td><b>Bluetooth</b> (cualquier marca)</td><td>Emparéjalo en <i>Configuración → Bluetooth y dispositivos</i>. Si Windows muestra su batería ahí, IvaroVolt también.</td></tr>
+  </table></div>
+  <p>Los dispositivos aparecen solos en unos segundos.</p>
+  <div class="note warn"><b>WLMOUSE:</b> cierra el software oficial de WLMOUSE (WL Hub) mientras usas IvaroVolt. Los dos hablan con el mismo receptor y el oficial puede pisar las respuestas de batería.</div>
+
+  <h3>Deja los iconos siempre a la vista</h3>
+  <p>Windows 11 esconde los iconos nuevos detrás de la flecha <kbd>^</kbd> de la barra de tareas.</p>
+  <div class="grid2">
+    <div class="tile"><b>Opción rápida</b><p>Clic en la flecha <kbd>^</kbd> y arrastra el icono de IvaroVolt a la barra.</p></div>
+    <div class="tile"><b>Desde Configuración</b><p>Personalización → Barra de tareas → Otros iconos de la bandeja del sistema → activa <b>IvaroVolt</b> (una entrada por dispositivo).</p></div>
+  </div>
+  <p>Windows recuerda esta elección, no hay que repetirla.</p>
+</section>
+
+<!-- ======================= USO ======================= -->
+<section id="usar">
+  <h2>Uso</h2>
+  <p class="lead">Cada dispositivo tiene su propio icono: arriba un dibujo del tipo de dispositivo y debajo el porcentaje.</p>
+
+  <figure>
+    <img class="shot" src="data:image/png;base64,{{ICONS}}" alt="Iconos de la barra de tareas: ratón, audífono, teclado, mando y batería" style="image-rendering:auto">
+    <figcaption>Ratón · audífono cargando (⚡) · audífono con poca batería · teclado cargado (⚡) · mando · otro · ratón en reposo («z»).
+      El tipo se detecta solo, y el número se ve claro u oscuro según tu barra de tareas.</figcaption>
+  </figure>
+  <p>¿Prefieres el estilo anterior? <b>Ajustes → General → Estilo del icono → Clásico</b> (cuadro de color con el número).</p>
+
+  <h3>Colores del dibujo</h3>
+  <div class="table-wrap"><table>
+    <tr><td><span class="chip g">82</span></td><td>Más del 50 %</td></tr>
+    <tr><td><span class="chip a">45</span></td><td>Entre 21 % y 50 %</td></tr>
+    <tr><td><span class="chip r">9</span></td><td>20 % o menos: toca cargar</td></tr>
+    <tr><td><span class="chip b">63</span></td><td>Cargando o cargado</td></tr>
+    <tr><td><span class="chip x">–</span></td><td>No responde (apagado, dormido o fuera de alcance)</td></tr>
+  </table></div>
+
+  <h3>Marcas de estado</h3>
+  <div class="table-wrap"><table>
+    <tr><td><b>⚡ Rayo</b></td><td><b>Cargando</b> (o cargado y aún en el cargador).</td></tr>
+    <tr><td><b>«z»</b></td><td><b>En reposo</b>: el receptor dice que el dispositivo duerme o está apagado. Se ve el último valor en gris.</td></tr>
+    <tr><td>Sin marca, en gris</td><td><b>Sin respuesta</b>: el receptor está, pero el dispositivo no contesta.</td></tr>
+  </table></div>
+  <p>Ningún receptor distingue «apagado» de «dormido» (para él ambos son «no lo oigo»). «Cargando» se muestra cuando el
+    dispositivo lo informa: el MCHOSE cuando responde mientras carga, el WLMOUSE cuando carga por cable y los mandos
+    al enchufarles el cable. Windows no informa la carga de los dispositivos Bluetooth.</p>
+  <p>Pasa el ratón por encima de un icono para ver el nombre del dispositivo y su estado.</p>
+
+  <h3>El panel (clic izquierdo)</h3>
+  <figure>
+    <img class="shot" src="data:image/png;base64,{{PANEL}}" alt="Panel de IvaroVolt con tres dispositivos" width="320">
+    <figcaption>Todos tus dispositivos de un vistazo. «Actualizar» consulta al instante y «Ajustes» abre la configuración. Se cierra con un clic fuera o con Esc.</figcaption>
+  </figure>
+
+  <h3>El menú (clic derecho)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Opción</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Ajustes…</b></td><td>Abre la ventana de ajustes (ver la sección «Ajustes»).</td></tr>
+    <tr><td><b>Actualizar ahora</b></td><td>Consulta la batería en este momento.</td></tr>
+    <tr><td><b>Generar diagnóstico…</b></td><td>Crea un informe para enviar si algo falla.</td></tr>
+    <tr><td><b>Buscar actualizaciones…</b></td><td>Descarga, verifica e instala la versión nueva; IvaroVolt se reinicia solo y conserva tus ajustes.</td></tr>
+    <tr><td><b>Acerca de IvaroVolt</b></td><td>Versión y autor.</td></tr>
+    <tr><td><b>Salir</b></td><td>Cierra la aplicación.</td></tr>
+  </table></div>
+
+  <h3>Situaciones normales</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Lo que ves</th><th>Por qué</th></tr>
+    <tr><td>«En reposo o apagado · último valor 70 %»</td><td>El ratón se durmió para ahorrar batería. Al moverlo se actualiza.</td></tr>
+    <tr><td>«Sin respuesta (¿cargando o apagado?)» en el MCHOSE</td><td>Mientras carga, el V9 Turbo+ a veces no contesta. Se muestra el último valor.</td></tr>
+    <tr><td>El icono desaparece</td><td>Se desconectó el receptor o se apagó el dispositivo Bluetooth. Vuelve solo al reconectarlo.</td></tr>
+    <tr><td>Un cambio grande tarda un ciclo en verse</td><td>Los saltos bruscos se confirman con una segunda lectura para evitar valores raros.</td></tr>
+  </table></div>
+
+  <h3>Desinstalar</h3>
+  <ol>
+    <li><b>Ajustes → General</b> → desmarca <b>Iniciar IvaroVolt con Windows</b>. Luego clic derecho en el icono → <b>Salir</b>.</li>
+    <li>Borra la carpeta de IvaroVolt.</li>
+    <li>Opcional: borra <code>%LOCALAPPDATA%\IvaroVolt</code> (ajustes y registro).</li>
+  </ol>
+  <div class="note"><b>Privacidad:</b> IvaroVolt solo se conecta a internet para buscar actualizaciones, y solo si lo pides (o activas el aviso al iniciar). No envía datos tuyos, no tiene anuncios ni telemetría, y no instala controladores ni servicios.</div>
+</section>
+
+<!-- ======================= AJUSTES ======================= -->
+<section id="ajustes">
+  <h2>Ajustes</h2>
+  <p class="lead">Clic derecho en un icono → <b>Ajustes…</b> (o «Ajustes» en el panel). Los cambios se aplican al momento.</p>
+
+  <h3>Pestaña «Dispositivos»</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Columna</th><th>Qué hace</th></tr>
+    <tr><td><b>En la barra</b></td><td>Desmárcala para ocultar ese icono de la barra de tareas (sigue en el panel).</td></tr>
+    <tr><td><b>Nombre</b></td><td>Escribe el nombre que quieras, por ejemplo «Ratón del trabajo». Vacío = el original.</td></tr>
+    <tr><td><b>Tipo</b></td><td>Cambia el dibujo del icono: Ratón, Audífono, Teclado, Mando u Otro. «Automático» usa el detectado.</td></tr>
+    <tr><td><b>Batería · Conexión</b></td><td>Informativas.</td></tr>
+  </table></div>
+  <p><b>Restablecer el dispositivo seleccionado</b> deshace los cambios de esa fila.</p>
+  <p>Debajo aparecen los <b>otros dispositivos conectados que aún no son compatibles</b>. Si alguno es inalámbrico,
+    pulsa <b>Generar diagnóstico…</b> y envía el archivo: con él se le puede añadir soporte.</p>
+
+  <h3>Pestaña «General»</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Opción</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Consultar la batería cada</b></td><td>15 s, 30 s, <b>1 min (recomendado)</b>, 2 min o 5 min.</td></tr>
+    <tr><td><b>Aviso de batería baja</b></td><td>Notificación al bajar del 10, 15, 20 o 30 %. Avisa una vez y se rearma al cargar.</td></tr>
+    <tr><td><b>Estilo del icono</b></td><td>Minimalista (dibujo + número), Clásico (cuadro de color) o Número grande (el más legible al 100 % de escala).</td></tr>
+    <tr><td><b>Iniciar IvaroVolt con Windows</b></td><td>Abre IvaroVolt al encender el PC.</td></tr>
+    <tr><td><b>Pausar las consultas mientras juegas</b></td><td>Activado por defecto (ver abajo).</td></tr>
+    <tr><td><b>Avisarme al iniciar si hay una versión nueva</b></td><td>Desactivado por defecto. Consulta GitHub como mucho una vez al día.</td></tr>
+    <tr><td><b>Registro detallado</b></td><td>Guarda datos técnicos de cada consulta. Solo para investigar problemas.</td></tr>
+    <tr><td><b>Abrir carpeta de datos</b></td><td>Ajustes y registro.</td></tr>
+  </table></div>
+
+  <h3>Rendimiento y juegos</h3>
+  <div class="grid2">
+    <div class="tile"><b>En pausa durante los juegos</b><p>Con un juego o una app a pantalla completa (también en «ventana sin bordes») no se hace ninguna consulta. Se reanuda solo al salir.</p></div>
+    <div class="tile"><b>Prioridad baja y modo eficiencia</b><p>Windows siempre atiende antes al juego; en CPUs con núcleos de eficiencia, IvaroVolt va en esos núcleos.</p></div>
+    <div class="tile"><b>Consultas ligeras</b><p>Unos 16 ms de CPU por consulta: menos del 0,03 % de un núcleo con el intervalo de 1 minuto.</p></div>
+    <div class="tile"><b>Memoria</b><p>Unos 50 MB. La lista de USB solo se relee cuando conectas o quitas algo.</p></div>
+  </div>
+</section>
+
+<!-- ======================= PROBLEMAS ======================= -->
+<section id="problemas">
+  <h2>Si algo no funciona</h2>
+  <p class="lead">El diagnóstico permite corregir el soporte de tu dispositivo sin tenerlo delante.</p>
+  <ol class="steps">
+    <li>Comprueba que el receptor esté conectado y el dispositivo encendido (el MCHOSE en modo 2.4 GHz).</li>
+    <li>Clic derecho en el icono → <b>Actualizar ahora</b>.</li>
+    <li>Si sigue fallando: clic derecho → <b>Generar diagnóstico…</b></li>
+    <li>Se crea en el <b>Escritorio</b> el archivo <code>IvaroVolt-diagnostico-….txt</code>. Compártelo abriendo una solicitud en <a href="https://github.com/fernandorc021-web/IvaroVolt/issues/new/choose">GitHub</a> y adjúntalo.</li>
+  </ol>
+  <p>El informe contiene la lista de dispositivos USB y Bluetooth detectados y los datos intercambiados con ellos.
+    No incluye contraseñas, archivos personales ni nada más.</p>
+  <div class="note warn"><b>¿IvaroVolt no arranca?</b> En la carpeta donde está <code>IvaroVolt.exe</code>, clic derecho en un espacio vacío →
+    <i>Abrir en Terminal</i>, y escribe:
+    <pre>.\IvaroVolt.exe --diag</pre></div>
+</section>
+
+<!-- ======================= CÓMO FUNCIONA ======================= -->
+<section id="funciona">
+  <h2>Cómo funciona</h2>
+  <p class="lead">Para curiosos: qué hace IvaroVolt por dentro.</p>
+
+  <h3>En pocas palabras</h3>
+  <p>Cada minuto, IvaroVolt le pregunta la batería a cada receptor conectado usando el lenguaje propio de cada marca,
+    filtra las lecturas raras y dibuja el resultado en un icono. Está escrito en <b>C# / .NET 10</b> y habla directamente
+    con Windows (API HID y SetupAPI), sin controladores ni librerías externas. El <code>.exe</code> lleva todo dentro.</p>
+
+  <div class="diagram">Interfaz (bandeja, panel, menú)
+        ▲  actualiza iconos y avisos
+        │
+Monitor (hilo propio): consulta → filtro → avisos
+        │
+        ├── WLMOUSE    → receptor/cable USB   (informes de función)
+        ├── MCHOSE     → receptor USB         (informes de salida/entrada)
+        └── Bluetooth  → propiedades de Windows</div>
+
+  <h3>Cómo encuentra tus dispositivos</h3>
+  <p>Para Windows, un receptor USB expone varias «colecciones HID»: una de ratón, otra de teclas multimedia y una o más
+    <b>de fabricante</b>, que es por donde viaja la batería. IvaroVolt las recorre todas, mira el fabricante (VID) y el modelo
+    (PID) de cada una y abre solo la que necesita. Al conectar o quitar un receptor, Windows avisa y se consulta enseguida.</p>
+
+  <h3>Cómo le pregunta a cada marca</h3>
+  <p>Todas las preguntas son <b>de solo lectura</b>: no cambian ningún ajuste del dispositivo.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Marca</th><th>Pregunta</th><th>Respuesta</th></tr>
+    <tr><td><b>WLMOUSE</b><br><small>VID 36A7 · A870 receptor / A871 cable</small></td>
+      <td>Informe de función <code>00 00 00 02 02 00 83 …</code> (y la variante desplazada un byte). Plan B: escucha el «latido» <code>03 00 …</code> que el ratón envía solo.</td>
+      <td><code>[A0|A1|A2] 00 02 02 00 83 [carga] [batería %]</code> · <code>A0</code> = dormido</td></tr>
+    <tr><td><b>MCHOSE</b><br><small>VID 3837 · 600A V9 Turbo+</small></td>
+      <td>Informe de salida <code>55 65 01 …</code></td>
+      <td><code>55 65 [batería %] [estado]</code> · estado <code>02</code> descargando, <code>03</code> cargando, <code>04</code> cargado, <code>1A</code> dormido</td></tr>
+    <tr><td><b>Mandos (XInput)</b></td>
+      <td>Función de Windows para mandos</td>
+      <td>Cuatro niveles (vacío, bajo, medio, lleno), mostrados como ≈5, 25, 60 y 100 %</td></tr>
+    <tr><td><b>Bluetooth</b></td>
+      <td>No pregunta al dispositivo</td>
+      <td>Lee el nivel que Windows ya conoce (el mismo que ves en Configuración)</td></tr>
+  </table></div>
+  <p>Si el ratón se conecta por receptor y por cable a la vez, se muestra como un solo dispositivo y se prefiere la lectura por cable.</p>
+
+  <h3>Por qué no salen porcentajes raros</h3>
+  <p>Los dispositivos inalámbricos a veces reportan valores erráticos al despertar o al conectar el cable. IvaroVolt aplica cuatro reglas:</p>
+  <div class="grid2">
+    <div class="tile"><b>Salto brusco → confirmación</b><p>Un cambio de 15 puntos o más sin cambio de carga no se muestra hasta que otra lectura lo confirme.</p></div>
+    <div class="tile"><b>Sin rebotes al descargar</b><p>Si está descargando, una subida de 1 a 3 puntos se ignora.</p></div>
+    <div class="tile"><b>Cable = valor nuevo al momento</b><p>Al empezar o dejar de cargar, el nuevo valor se acepta enseguida.</p></div>
+    <div class="tile"><b>Sin respuesta → último valor</b><p>Se mantiene hasta 2 horas, en gris. Después se muestra «–».</p></div>
+  </div>
+
+  <h3>Por qué iconos en la bandeja y no un widget en la barra</h3>
+  <p>Windows 11 eliminó la forma oficial de meter widgets dentro de la barra de tareas. Otras apps dibujan una ventana
+    flotante encima, y eso se rompe con el escalado de pantalla, la barra centrada o varios monitores. Los iconos de bandeja
+    funcionan igual en Windows 10 y 11, y Windows recuerda cuáles quieres ver.</p>
+
+  <h3>Datos que guarda</h3>
+  <p>En <code>%LOCALAPPDATA%\IvaroVolt</code>: <code>settings.json</code> (ajustes, nombres y tipos que elegiste, posición de los iconos) e
+    <code>IvaroVolt.log</code> (registro de eventos, máximo 1 MB). Nada sale de tu PC.</p>
+
+  <h3>Créditos</h3>
+  <p>Los formatos de los mensajes se basan en la ingeniería inversa publicada por la comunidad
+    (mouse-battery-tray, Wedgu, MCHOSE_Battery_Tray, mchose-v9). El código de IvaroVolt es propio.</p>
+</section>
+
+</main>
+
+<footer>IvaroVolt {{VERSION}} · © 2026 Fernando</footer>
+</body>
+</html>

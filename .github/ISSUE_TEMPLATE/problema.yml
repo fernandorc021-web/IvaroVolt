@@ -1,0 +1,30 @@
+name: "🐞 Informar de un problema / Bug report"
+description: "Algo no funciona como debería. / Something isn't working."
+title: "[Problema] "
+labels: ["problema"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "¿Qué pasa? / What happens?"
+      description: "Qué esperabas y qué ves. Una captura ayuda. / What you expected and what you see. A screenshot helps."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Versión de IvaroVolt / IvaroVolt version"
+      description: "Clic derecho en el icono → Acerca de IvaroVolt. / Right-click the icon → About."
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Dispositivo afectado / Affected device"
+      placeholder: "Ej.: MCHOSE V9 Turbo+ por receptor"
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: "Diagnóstico / Diagnostic"
+      description: "Clic derecho en el icono → Generar diagnóstico… y arrastra aquí el .txt del Escritorio."

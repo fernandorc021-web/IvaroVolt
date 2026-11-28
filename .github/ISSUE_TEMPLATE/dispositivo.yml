@@ -1,0 +1,46 @@
+name: "🖱️ Pedir soporte para un dispositivo / Device support request"
+description: "Tu ratón, audífono, teclado o mando inalámbrico no aparece en IvaroVolt. / Your wireless device is not shown."
+title: "[Dispositivo] Marca y modelo"
+labels: ["dispositivo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias! Con el **diagnóstico** se puede añadir soporte sin tener el dispositivo delante.
+        Thanks! The **diagnostic file** lets us add support without having the device.
+
+        **Cómo generarlo / How to get it:** clic derecho en el icono de IvaroVolt → **Generar diagnóstico…**
+        Se crea `IvaroVolt-diagnostico-….txt` en el Escritorio. / A file is created on your Desktop.
+  - type: input
+    id: model
+    attributes:
+      label: "Marca y modelo exactos / Exact brand and model"
+      placeholder: "Ej.: HyperX Cloud III Wireless, Logitech G305…"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Tipo / Type"
+      options: ["Ratón / Mouse", "Audífono / Headset", "Teclado / Keyboard", "Mando / Controller", "Otro / Other"]
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: "Conexión / Connection"
+      options: ["Receptor USB 2.4 GHz / USB dongle", "Bluetooth", "Cable USB / USB cable"]
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: "Diagnóstico / Diagnostic"
+      description: "Arrastra aquí el archivo .txt (con el dispositivo encendido). / Drag the .txt file here (device turned on)."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: "¿Algo más? / Anything else?"
+      description: "Por ejemplo, si el software oficial del fabricante muestra la batería. / E.g. whether the vendor's software shows the battery."

@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+tests/bin/
+tests/obj/
+*.user
+.vs/
+paquete/
