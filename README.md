@@ -56,7 +56,7 @@ IvaroVolt es **un único `.exe`** que muestra todos tus periféricos en la barra
 | **WLMOUSE** | Beast X / 8K / Mini / Mini Pro / Max, Sword X, YING, Miao | 🧪 Implementado |
 | **Mandos de Xbox** | Por USB, adaptador inalámbrico de Xbox o Bluetooth, con porcentaje exacto (Windows.Gaming.Input; XInput como respaldo) | 🧪 Implementado |
 | **Mandos de PlayStation** | DualSense y DualSense Edge (PS5), DualShock 4 (PS4), por USB o Bluetooth* | 🧪 Implementado |
-| **Mandos GameSir** | G7 Pro (todas las ediciones), Cyclone 2 y otros modelos con receptor 2.4 GHz | 🧪 Implementado |
+| **Mandos GameSir** | G7 Pro (todas las ediciones), Cyclone 2, Nova Pro, Tarantula Pro y otros modelos con receptor 2.4 GHz | 🧪 Implementado |
 | **Bluetooth** | Cualquier dispositivo que muestre su batería en Windows | ✅ Probado (Sony WH-1000XM4) |
 
 Los protocolos de Logitech, Razer, HyperX y de los mandos están documentados por la comunidad y probados en otros

@@ -236,6 +236,12 @@ Para Windows son un «Xbox 360 Controller» con cable, así que ni XInput ni WGI
 informe de entrada `0x12`: byte 35 = 1 cargando, byte 36 = batería en %. Un primer informe todo a cero (al cargar) se
 ignora. Confirmado por HaloBattery en G7 Pro 8K y Cyclone 2; para otros modelos con la misma colección se intenta igual.
 
+Los modelos que GameSir Connect maneja con su DLL «SAPJoyUni» (Nova Pro: receptor `103E`, cable `100E`; Tarantula Pro:
+cable `1050`) usan otra colección, `FFA0`. Ahí se envía la orden de solo lectura «información del dispositivo»
+(`07 03 0A 01`, rellenada a 32 bytes) y la respuesta repite `0A 01` en los bytes 2–3: byte 4 = id, 5–6 = firmware,
+7–12 = MAC, **13 = batería** (255 = cargando, sin nivel) y 14 = tipo. Derivado de GameSir Connect y de su DLL; aún sin
+confirmar en un mando real.
+
 ### Mandos de PlayStation (VID `054C`) — `PlayStationProvider`
 
 Solo se escucha el informe de entrada del mando, en la colección de mando `0001:0005`; no se envía nada. Valores del

@@ -123,6 +123,13 @@ gsFrame[0] = 0x12; gsFrame[35] = 0x01; gsFrame[36] = 0x60;
 Check("GameSir: 96 % cargando", GameSirProvider.ParseState(gsFrame) is { Percent: 96, Charging: true });
 var gsZero = new byte[64]; gsZero[0] = 0x12;
 Check("GameSir: informe a cero se ignora", GameSirProvider.ParseState(gsZero) is null);
+var nova = new byte[64];
+nova[0] = 0x07; nova[1] = 0x0E; nova[2] = 0x0A; nova[3] = 0x01; nova[13] = 73;
+Check("GameSir Nova Pro (SAPJoy): 73 %", GameSirProvider.ParseDeviceInfo(nova) is { Percent: 73, Charge: ChargeState.Discharging });
+nova[13] = 255;
+Check("GameSir Nova Pro: 255 = cargando", GameSirProvider.ParseDeviceInfo(nova) is { Percent: null, Charge: ChargeState.Charging });
+nova[3] = 0x02;
+Check("GameSir Nova Pro: respuesta de otra orden se ignora", GameSirProvider.ParseDeviceInfo(nova) is null);
 var dsUsb = new byte[64]; dsUsb[0] = 0x01; dsUsb[53] = 0x07;          // descargando, nivel 7
 Check("DualSense USB: 75 % descargando", PlayStationProvider.ParseDualSense(dsUsb) is { Percent: 75, Charge: ChargeState.Discharging });
 var dsBt = new byte[78]; dsBt[0] = 0x31; dsBt[54] = 0x14;             // cargando, nivel 4

@@ -25,7 +25,7 @@ No hay que instalar nada: es un solo archivo, `IvaroVolt.exe`.
 | **MCHOSE V9 Turbo+** | Conecta su receptor USB y pon el audífono en **modo 2.4 GHz** (no Bluetooth). |
 | **Mandos de Xbox** (inalámbricos) | Conéctalos como siempre: USB, adaptador inalámbrico de Xbox o Bluetooth. Se muestra el porcentaje exacto. |
 | **Mandos de PlayStation** (DualSense, DualSense Edge, DualShock 4) | Por USB funciona siempre. Por Bluetooth solo se ve la batería mientras un juego o Steam usan el mando en modo completo. |
-| **Mandos GameSir** (G7 Pro, Cyclone 2…) | Conecta el receptor 2.4 GHz. Cierra GameSir Connect si lo tienes abierto. |
+| **Mandos GameSir** (G7 Pro, Cyclone 2, Nova Pro…) | Conecta el receptor 2.4 GHz. Cierra GameSir Connect si lo tienes abierto. |
 | **Audífonos o ratones Bluetooth** | Emparéjalos en *Configuración → Bluetooth y dispositivos*. Si Windows muestra su batería ahí, IvaroVolt también. |
 
 Los dispositivos aparecen solos en unos segundos. No hay que añadirlos a mano.
