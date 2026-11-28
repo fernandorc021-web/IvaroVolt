@@ -110,7 +110,7 @@ public sealed class TrayApp : ApplicationContext
         return icon;
     }
 
-    IconStyle Style => Enum.TryParse<IconStyle>(_settings.IconStyle, out var style) ? style : IconStyle.BigNumber;
+    IconStyle Style => Enum.TryParse<IconStyle>(_settings.IconStyle, out var style) ? style : IconStyle.Minimal;
 
     /// <summary>Dibuja el icono solo si algo cambió desde la última vez.</summary>
     void SetIcon(NotifyIcon target, int? percent, ChargeState charge, LinkState link, DeviceKind kind)

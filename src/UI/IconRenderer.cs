@@ -1,5 +1,7 @@
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 using IvaroVolt.Devices;
 using IvaroVolt.Native;
 using Microsoft.Win32;
@@ -8,7 +10,7 @@ namespace IvaroVolt.UI;
 
 public enum IconStyle
 {
-    /// <summary>Dibujo del tipo de dispositivo arriba y porcentaje debajo, sobre fondo transparente.</summary>
+    /// <summary>Apilado: silueta del dispositivo arriba (color del nivel) y porcentaje debajo. Por defecto.</summary>
     Minimal,
     /// <summary>Cuadrado de color con el porcentaje.</summary>
     Classic,
@@ -61,24 +63,66 @@ public static class IconRenderer
         IconStyle style, bool darkTaskbar, int size)
     {
         size = Math.Max(16, size);
-        using var bitmap = new Bitmap(size, size);
-        using (var g = Graphics.FromImage(bitmap))
+        // Se dibuja a 8× y se reduce promediando: bordes suaves y nítidos, y los huecos de las siluetas quedan limpios.
+        using var big = new Bitmap(size * Supersample, size * Supersample, PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(big))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             g.Clear(Color.Transparent);
+            g.ScaleTransform(Supersample, Supersample);
 
             switch (style)
             {
                 case IconStyle.Classic: DrawClassic(g, percent, charge, link, size); break;
                 case IconStyle.BigNumber: DrawBigNumber(g, percent, charge, link, darkTaskbar, size); break;
-                default: DrawMinimal(g, percent, charge, link, kind, darkTaskbar, size); break;
+                default: DrawStacked(g, percent, charge, link, kind, darkTaskbar, size); break;
             }
         }
 
+        using var bitmap = Downsample(big, size);
         IntPtr handle = bitmap.GetHicon();
         return (Icon.FromHandle(handle), handle);
+    }
+
+    const int Supersample = 8;
+
+    /// <summary>Promedia bloques de <see cref="Supersample"/>² píxeles (alfa premultiplicado) y devuelve un ARGB normal.</summary>
+    static Bitmap Downsample(Bitmap big, int size)
+    {
+        const int n = Supersample;
+        var src = big.LockBits(new Rectangle(0, 0, big.Width, big.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
+        var data = new byte[src.Stride * big.Height];
+        Marshal.Copy(src.Scan0, data, 0, data.Length);
+        int stride = src.Stride;
+        big.UnlockBits(src);
+
+        var result = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        var dst = result.LockBits(new Rectangle(0, 0, size, size), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+        var output = new byte[dst.Stride * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            int b = 0, gr = 0, r = 0, a = 0;
+            for (int j = 0; j < n; j++)
+            {
+                int o = (y * n + j) * stride + x * n * 4;
+                for (int i = 0; i < n; i++, o += 4)
+                {
+                    b += data[o]; gr += data[o + 1]; r += data[o + 2]; a += data[o + 3];
+                }
+            }
+            int d = y * dst.Stride + x * 4;
+            if (a == 0) continue;
+            // De premultiplicado a recto: color = suma / alfa total.
+            output[d] = (byte)Math.Min(255, b * 255 / a);
+            output[d + 1] = (byte)Math.Min(255, gr * 255 / a);
+            output[d + 2] = (byte)Math.Min(255, r * 255 / a);
+            output[d + 3] = (byte)(a / (n * n));
+        }
+        Marshal.Copy(output, 0, dst.Scan0, output.Length);
+        result.UnlockBits(dst);
+        return result;
     }
 
     /// <summary>Marca pequeña junto al dibujo del dispositivo.</summary>
@@ -107,32 +151,82 @@ public static class IconRenderer
                 Math.Max(1f, size * 0.07f));
     }
 
-    static void DrawMinimal(Graphics g, int? percent, ChargeState charge, LinkState link, DeviceKind kind, bool dark, int size)
+    /// <summary>
+    /// Apilado: silueta del dispositivo arriba, en el color del nivel de batería, y el número debajo en el color del texto
+    /// de la barra. Sin márgenes y con la división en un píxel entero, para aprovechar todo el icono.
+    /// </summary>
+    static void DrawStacked(Graphics g, int? percent, ChargeState charge, LinkState link, DeviceKind kind, bool dark, int size)
     {
         bool online = link == LinkState.Online && percent is not null;
         Color foreground = dark ? Color.White : Color.FromArgb(0x1A, 0x1A, 0x1A);
+        Color dim = Color.FromArgb(150, foreground);
         Color level = LevelColorOnTaskbar(percent, charge, link, dark);
         var badge = BadgeFor(charge, link);
 
-        // Glifo arriba (≈36 % del alto), en el color del nivel de batería. Con marca de estado se corre a la izquierda.
-        float glyphH = size * 0.36f;
-        float glyphW = glyphH * 1.5f;
-        float glyphX = badge == StatusBadge.None ? (size - glyphW) / 2 : size * 0.04f;
-        DrawGlyph(g, kind, new RectangleF(glyphX, 0, glyphW, glyphH), level, Math.Max(1.1f, size * 0.075f));
-        if (badge != StatusBadge.None)
-        {
-            var badgeColor = badge == StatusBadge.Charging ? level : Color.FromArgb(190, foreground);
-            DrawStatusBadge(g, badge, new RectangleF(size * 0.66f, 0, size * 0.30f, size * 0.36f), badgeColor,
-                Math.Max(1.1f, size * 0.075f));
-        }
+        int numberH = (int)Math.Round(size * 0.5f);
+        int gap = Math.Max(1, (int)Math.Round(size * 0.05f));
+        int glyphH = size - numberH - gap;
+        int badgeW = badge == StatusBadge.None ? 0 : (int)Math.Round(size * 0.3f);
 
-        // Número debajo, ocupando todo el ancho: color del texto de la barra; rojo si queda poca batería; atenuado si
-        // no responde.
-        Color numberColor = !online ? Color.FromArgb(150, foreground)
-            : percent <= 20 && charge is not (ChargeState.Charging or ChargeState.Full) ? level
-            : foreground;
-        using var brush = new SolidBrush(numberColor);
-        DrawFitted(g, percent?.ToString() ?? "–", brush, new RectangleF(0, size * 0.41f, size, size * 0.59f));
+        FillGlyph(g, kind, new RectangleF(0, 0, size - badgeW, glyphH), level);
+        if (badge != StatusBadge.None)
+            DrawStatusBadge(g, badge, new RectangleF(size - badgeW, 0, badgeW, glyphH),
+                badge == StatusBadge.Charging ? level : dim, Math.Max(1.1f, size * 0.08f));
+
+        using var brush = new SolidBrush(online ? foreground : dim);
+        DrawFitted(g, percent?.ToString() ?? "–", brush, new RectangleF(0, size - numberH, size, numberH), stretch: true);
+    }
+
+    /// <summary>Silueta rellena (con huecos) del tipo de dispositivo; se ensancha hasta un 30 % para aprovechar el ancho.</summary>
+    public static void FillGlyph(Graphics g, DeviceKind kind, RectangleF box, Color color)
+    {
+        var (aspect, add, cut) = Silhouette(kind);
+        float sy = Math.Min(box.Height, box.Width / aspect);
+        float sx = Math.Min(box.Width / aspect, sy * 1.3f);
+        float w = sx * aspect;
+        using var matrix = new Matrix();
+        matrix.Translate(box.X + (box.Width - w) / 2, box.Y + (box.Height - sy) / 2);
+        matrix.Scale(sx, sy);
+        using var region = new Region(RectangleF.Empty);
+        foreach (var p in add) { p.Transform(matrix); region.Union(p); p.Dispose(); }
+        foreach (var p in cut) { p.Transform(matrix); region.Exclude(p); p.Dispose(); }
+        using var brush = new SolidBrush(color);
+        g.FillRegion(brush, region);
+    }
+
+    static GraphicsPath Ellipse(float x, float y, float w, float h) { var p = new GraphicsPath(); p.AddEllipse(x, y, w, h); return p; }
+    static GraphicsPath Box(float x, float y, float w, float h) { var p = new GraphicsPath(); p.AddRectangle(new RectangleF(x, y, w, h)); return p; }
+
+    /// <summary>Formas en unidades de alto 1: proporción ancho/alto, partes que suman y huecos.</summary>
+    static (float Aspect, List<GraphicsPath> Add, List<GraphicsPath> Cut) Silhouette(DeviceKind kind) => kind switch
+    {
+        // Cápsula con la ranura entre los dos botones y la línea que los separa del cuerpo.
+        DeviceKind.Mouse => (0.62f, [RoundedRect(new RectangleF(0, 0, 0.62f, 1), 0.31f)],
+            [Box(0.265f, -0.05f, 0.09f, 0.44f), Box(0, 0.36f, 0.62f, 0.07f)]),
+        // Diadema gruesa y dos almohadillas.
+        DeviceKind.Headset => (1.2f, [HeadBand(), RoundedRect(new RectangleF(0, 0.46f, 0.36f, 0.54f), 0.13f),
+            RoundedRect(new RectangleF(0.84f, 0.46f, 0.36f, 0.54f), 0.13f)], []),
+        // Bloque con tres teclas y la barra espaciadora.
+        DeviceKind.Keyboard => (1.6f, [RoundedRect(new RectangleF(0, 0.05f, 1.6f, 0.9f), 0.18f)],
+            [Box(0.2f, 0.26f, 0.26f, 0.2f), Box(0.67f, 0.26f, 0.26f, 0.2f), Box(1.14f, 0.26f, 0.26f, 0.2f), Box(0.42f, 0.6f, 0.76f, 0.15f)]),
+        // Cuerpo con dos empuñaduras, cruceta y dos botones.
+        DeviceKind.Controller => (1.6f, [RoundedRect(new RectangleF(0.12f, 0.06f, 1.36f, 0.6f), 0.3f),
+                Ellipse(0, 0.22f, 0.62f, 0.78f), Ellipse(0.98f, 0.22f, 0.62f, 0.78f)],
+            [Box(0.26f, 0.33f, 0.3f, 0.1f), Box(0.36f, 0.23f, 0.1f, 0.3f), Ellipse(1.1f, 0.22f, 0.14f, 0.14f), Ellipse(1.1f, 0.42f, 0.14f, 0.14f)]),
+        // Otros: pila con su borne.
+        _ => (1.6f, [RoundedRect(new RectangleF(0, 0.12f, 1.42f, 0.76f), 0.16f), Box(1.42f, 0.34f, 0.18f, 0.32f)],
+            [Box(0.14f, 0.26f, 1.14f, 0.48f)]),
+    };
+
+    static GraphicsPath HeadBand()
+    {
+        const float t = 0.16f;
+        var p = new GraphicsPath();
+        p.AddArc(0.08f, 0, 1.04f, 1.04f, 180, 180);
+        p.AddLine(1.12f, 0.52f, 1.12f - t, 0.52f);
+        p.AddArc(0.08f + t, t, 1.04f - 2 * t, 1.04f - 2 * t, 0, -180);
+        p.CloseFigure();
+        return p;
     }
 
     static void DrawBigNumber(Graphics g, int? percent, ChargeState charge, LinkState link, bool dark, int size)
@@ -168,21 +262,29 @@ public static class IconRenderer
     }
 
     /// <summary>Dibuja el texto como trazado, escalado para ocupar todo el recuadro (sin márgenes de la fuente).</summary>
-    static void DrawFitted(Graphics g, string text, Brush brush, RectangleF box)
+    /// <param name="stretch">Ensancha los dígitos (hasta 1,7×) para llenar el ancho del recuadro.</param>
+    static void DrawFitted(Graphics g, string text, Brush brush, RectangleF box, bool stretch = false)
     {
-        using var path = new GraphicsPath();
+        // Winding: con el relleno alterno, los trazos que se cruzan (el «4» de Bahnschrift) dejaban un hueco.
+        using var path = new GraphicsPath(FillMode.Winding);
         var style = NumberFont.Name.StartsWith("Bahnschrift", StringComparison.Ordinal) ? FontStyle.Regular : FontStyle.Bold;
         path.AddString(text, NumberFont, (int)style, 100f, PointF.Empty, StringFormat.GenericTypographic);
         var bounds = path.GetBounds();
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
         // Un guion (sin dato) no debe estirarse a todo el ancho.
-        if (text == "–") box = RectangleF.Inflate(box, -box.Width * 0.22f, 0);
+        if (text == "–")
+        {
+            box = RectangleF.Inflate(box, -box.Width * 0.22f, 0);
+            stretch = false;
+        }
 
-        float scale = Math.Min(box.Width / bounds.Width, box.Height / bounds.Height);
-        float w = bounds.Width * scale, h = bounds.Height * scale;
+        float sy = box.Height / bounds.Height, sx = box.Width / bounds.Width;
+        if (stretch) sx = Math.Min(sx, sy * 1.7f);
+        else sx = sy = Math.Min(sx, sy);
+        float w = bounds.Width * sx, h = bounds.Height * sy;
         using var matrix = new Matrix();
         matrix.Translate(box.X + (box.Width - w) / 2, box.Y + (box.Height - h) / 2);
-        matrix.Scale(scale, scale);
+        matrix.Scale(sx, sy);
         matrix.Translate(-bounds.X, -bounds.Y);
         path.Transform(matrix);
         g.FillPath(brush, path);

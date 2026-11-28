@@ -45,22 +45,22 @@ Windows recuerda esta elección: no tendrás que repetirla.
 
 ## 4. Qué significa cada icono
 
-Cada dispositivo tiene su propio icono. Por defecto (estilo **minimalista**) muestra arriba un dibujo del tipo de
-dispositivo y debajo el porcentaje, sobre fondo transparente:
+Cada dispositivo tiene su propio icono. Por defecto (estilo **Dispositivo y número**) muestra arriba la silueta del
+tipo de dispositivo y debajo el porcentaje, ocupando todo el icono:
 
 | Dibujo | Dispositivo |
 |---|---|
-| 🖱️ Cápsula con una línea | Ratón |
-| 🎧 Arco con dos almohadillas | Audífono |
-| ⌨️ Rectángulo con teclas | Teclado |
+| 🖱️ Ratón con los dos botones | Ratón |
+| 🎧 Diadema con dos almohadillas | Audífono |
+| ⌨️ Bloque con teclas | Teclado |
 | 🎮 Mando con cruceta | Mando de juego |
-| 🔋 Batería | Otro dispositivo |
+| 🔋 Pila | Otro dispositivo |
 
 El tipo se detecta solo: por el modelo (WLMOUSE → ratón, MCHOSE → audífono) o por la clase Bluetooth que anuncia
 el dispositivo. El número se ve en blanco o negro según si la barra de tareas es oscura o clara, y cambia solo si
 cambias el tema de Windows.
 
-El **color del dibujo** indica el nivel (el número también se pone rojo con batería baja):
+El **color del dibujo** indica el nivel:
 
 | Color | Significado |
 |---|---|
@@ -138,7 +138,7 @@ con él se puede añadir soporte.
 |---|---|
 | **Consultar la batería cada** | 15 s, 30 s, 1 min (recomendado), 2 min o 5 min. Un intervalo corto gasta un poco más la batería de los dispositivos. |
 | **Aviso de batería baja** | Notificación al bajar del 10, 15, 20 o 30 %. Avisa una sola vez; vuelve a avisar después de cargarlo. |
-| **Estilo del icono** | **Número grande** (por defecto: solo el número, en el color del nivel; el más legible), **Minimalista** (dibujo del dispositivo + número, mejor con la pantalla al 125 % o más) o **Clásico** (cuadro de color con el número). |
+| **Estilo del icono** | **Dispositivo y número** (por defecto: silueta del dispositivo en el color del nivel y el número debajo), **Solo el número** (en el color del nivel) o **Clásico** (cuadro de color con el número). |
 | **Iniciar IvaroVolt con Windows** | Abre IvaroVolt automáticamente al encender el PC. |
 | **Pausar las consultas mientras juegas…** | Activado por defecto. Con un juego o una app a pantalla completa, IvaroVolt no consulta nada (ver «Rendimiento»). |
 | **Registro detallado** | Guarda también los datos técnicos de cada consulta. Solo hace falta para investigar un problema. |

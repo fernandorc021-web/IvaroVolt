@@ -12,12 +12,12 @@ public sealed class Settings
 
     public bool VerboseLog { get; set; }
 
-    /// <summary>"BigNumber" (solo el número, por defecto), "Minimal" (dispositivo + número) o "Classic" (cuadro de color).</summary>
-    public string IconStyle { get; set; } = "BigNumber";
+    /// <summary>"Minimal" (dispositivo arriba + número, por defecto), "BigNumber" (solo el número) o "Classic" (cuadro de color).</summary>
+    public string IconStyle { get; set; } = "Minimal";
 
     /// <summary>
-    /// Hasta la 0.5.0 el estilo por defecto era "Minimal" y se guardaba aunque el usuario no lo eligiera; con esta marca
-    /// se pasa una sola vez al nuevo por defecto. Quien quiera el minimalista puede volver a elegirlo.
+    /// El estilo se guarda aunque el usuario no lo elija, así que cada cambio de estilo por defecto pasa a todos al nuevo
+    /// una sola vez: 1 = «número grande» (0.5.1), 2 = apilado con silueta (0.5.3). Se puede volver a cambiar en Ajustes.
     /// </summary>
     public int IconDefaultsVersion { get; set; }
 
@@ -68,10 +68,10 @@ public sealed class Settings
             if (File.Exists(FilePath))
             {
                 var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), JsonOptions) ?? new Settings();
-                if (loaded.IconDefaultsVersion < 1)
+                if (loaded.IconDefaultsVersion < 2)
                 {
-                    if (loaded.IconStyle == "Minimal") loaded.IconStyle = "BigNumber";
-                    loaded.IconDefaultsVersion = 1;
+                    if (loaded.IconStyle == "BigNumber") loaded.IconStyle = "Minimal";
+                    loaded.IconDefaultsVersion = 2;
                     loaded.Save();
                 }
                 return loaded;

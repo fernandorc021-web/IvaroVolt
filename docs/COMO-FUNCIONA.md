@@ -362,15 +362,20 @@ o al subir más de 5 puntos por encima del umbral, para no avisar en bucle si el
 
 ## 6. Interfaz
 
-- **Un icono de bandeja por dispositivo**, dibujado en tiempo real (`IconRenderer`). Dos estilos:
-  - **Minimalista** (por defecto): fondo transparente, un glifo vectorial del tipo de dispositivo
-    (`DeviceKind`: ratón, audífono, teclado, mando u otro) en el ~44 % superior, coloreado según el nivel,
-    y el porcentaje debajo. El número usa blanco o negro según el tema de la barra de tareas
+- **Un icono de bandeja por dispositivo**, dibujado en tiempo real (`IconRenderer`). Tres estilos:
+  - **Dispositivo y número** (`Minimal`, por defecto desde la 0.5.3): apilado y sin márgenes. Arriba, la silueta
+    rellena del tipo de dispositivo (`DeviceKind`: ratón, audífono, teclado, mando u otro), coloreada según el nivel;
+    debajo, 1 px de separación y el porcentaje en la mitad inferior, ensanchado para llenar el ancho. La división cae
+    en un píxel entero. El número usa blanco o negro según el tema de la barra de tareas
     (`SystemUsesLightTheme` en el registro) y se redibuja al cambiar el tema (`SystemEvents.UserPreferenceChanged`).
     En barra oscura se usan variantes más claras de los colores para mantener el contraste.
+  - **Solo el número** (`BigNumber`): el porcentaje en el color del nivel, ocupando casi todo el icono.
   - **Clásico**: cuadrado redondeado del color del nivel con el número en blanco.
 
-  En los dos estilos (y en el panel) se añade una **marca de estado** (`IconRenderer.BadgeFor`): un rayo relleno si
+  Todos los estilos se dibujan a 8× y se reducen promediando bloques de 8×8 píxeles (alfa premultiplicado): así los
+  bordes quedan suaves y los huecos de las siluetas (cruceta, teclas) se ven limpios a 16 px.
+
+  En los iconos (y en el panel) se añade una **marca de estado** (`IconRenderer.BadgeFor`): un rayo relleno si
   `ChargeState` es `Charging` o `Full` con el dispositivo respondiendo, y una «z» trazada si `LinkState.Asleep`.
   «Apagado» no existe como estado: ningún receptor distingue un dispositivo apagado de uno dormido.
 
@@ -390,13 +395,13 @@ o al subir más de 5 puntos por encima del umbral, para no avisar en bucle si el
 
 El icono se dibuja al tamaño exacto de la bandeja según la escala del monitor de la barra de tareas
 (`GetDpiForWindow(Shell_TrayWnd)` + `GetSystemMetricsForDpi(SM_CXSMICON)`: 16 px al 100 %, 20 al 125 %, 24 al 150 %),
-para que Windows no lo reescale. A 16 px no caben bien un dibujo y un número, así que el estilo por defecto es
-**Número grande** (desde la 0.5.1; quien tenía el minimalista por defecto pasa a este una vez).
+para que Windows no lo reescale. En la 0.5.1 el estilo por defecto pasó a «solo el número» porque el dibujo de líneas
+no se entendía a 16 px. En la 0.5.3 vuelve el dispositivo con siluetas rellenas y sin márgenes, y quien tenía «solo el
+número» pasa una vez al nuevo (`IconDefaultsVersion` = 2).
 
-Los números se dibujan como trazado (`GraphicsPath.AddString`) con **Bahnschrift SemiBold Condensed** (incluida en
-Windows 10/11; si falta, Segoe UI) y se escalan para ocupar exactamente su recuadro, sin los márgenes de la fuente. Sus
-dígitos estrechos permiten que «100» quepa a 16 px con más altura. El estilo **Número grande** dibuja solo el porcentaje,
-en el color del nivel, ocupando casi todo el icono.
+Los números se dibujan como trazado (`GraphicsPath.AddString`, relleno *winding*) con **Bahnschrift SemiBold Condensed**
+(incluida en Windows 10/11; si falta, Segoe UI) y se escalan para ocupar exactamente su recuadro, sin los márgenes de la
+fuente. En el estilo apilado se ensanchan hasta 1,7× para llenar el ancho.
 
 ### Actualizaciones (`Updater`)
 
