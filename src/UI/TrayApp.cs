@@ -66,7 +66,28 @@ public sealed class TrayApp : ApplicationContext
         }
     }
 
-    static int IconSize => SystemInformation.SmallIconSize.Width;
+    /// <summary>
+    /// Tamaño de icono de la bandeja según la escala del monitor donde está la barra de tareas (16 px al 100 %, 20 al
+    /// 125 %, 24 al 150 %…). Dibujar justo a ese tamaño evita que Windows lo reescale y quede borroso.
+    /// </summary>
+    static int IconSize
+    {
+        get
+        {
+            try
+            {
+                IntPtr tray = IvaroVolt.Native.Win32.FindWindow("Shell_TrayWnd", null);
+                uint dpi = tray != IntPtr.Zero ? IvaroVolt.Native.Win32.GetDpiForWindow(tray) : 0;
+                int size = dpi > 0 ? IvaroVolt.Native.Win32.GetSystemMetricsForDpi(IvaroVolt.Native.Win32.SM_CXSMICON, dpi) : 0;
+                if (size >= 16) return size;
+            }
+            catch
+            {
+                // Windows antiguo: se usa el tamaño del sistema.
+            }
+            return SystemInformation.SmallIconSize.Width;
+        }
+    }
 
     NotifyIcon CreateNotifyIcon()
     {
@@ -89,7 +110,7 @@ public sealed class TrayApp : ApplicationContext
         return icon;
     }
 
-    IconStyle Style => Enum.TryParse<IconStyle>(_settings.IconStyle, out var style) ? style : IconStyle.Minimal;
+    IconStyle Style => Enum.TryParse<IconStyle>(_settings.IconStyle, out var style) ? style : IconStyle.BigNumber;
 
     /// <summary>Dibuja el icono solo si algo cambió desde la última vez.</summary>
     void SetIcon(NotifyIcon target, int? percent, ChargeState charge, LinkState link, DeviceKind kind)

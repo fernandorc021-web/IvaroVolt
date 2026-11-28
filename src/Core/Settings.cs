@@ -12,8 +12,14 @@ public sealed class Settings
 
     public bool VerboseLog { get; set; }
 
-    /// <summary>"Minimal" (dispositivo + número) o "Classic" (cuadro de color).</summary>
-    public string IconStyle { get; set; } = "Minimal";
+    /// <summary>"BigNumber" (solo el número, por defecto), "Minimal" (dispositivo + número) o "Classic" (cuadro de color).</summary>
+    public string IconStyle { get; set; } = "BigNumber";
+
+    /// <summary>
+    /// Hasta la 0.5.0 el estilo por defecto era "Minimal" y se guardaba aunque el usuario no lo eligiera; con esta marca
+    /// se pasa una sola vez al nuevo por defecto. Quien quiera el minimalista puede volver a elegirlo.
+    /// </summary>
+    public int IconDefaultsVersion { get; set; }
 
     /// <summary>Al arrancar, comprobar si hay una versión nueva en GitHub (como mucho una vez al día). Desactivado por defecto.</summary>
     public bool CheckUpdatesOnStart { get; set; }
@@ -60,7 +66,16 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), JsonOptions) ?? new Settings();
+            {
+                var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), JsonOptions) ?? new Settings();
+                if (loaded.IconDefaultsVersion < 1)
+                {
+                    if (loaded.IconStyle == "Minimal") loaded.IconStyle = "BigNumber";
+                    loaded.IconDefaultsVersion = 1;
+                    loaded.Save();
+                }
+                return loaded;
+            }
         }
         catch (Exception e)
         {

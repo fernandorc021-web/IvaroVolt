@@ -135,6 +135,12 @@ ds4[30] = 0x0E;
 Check("DualShock 4 sin cable, nivel inválido se ignora", PlayStationProvider.ParseDualShock4(ds4) is null);
 Check("PlayStation: clave estable", PlayStationProvider.StableKey(@"\\?\hid#a#7&abc&0&0000#{x}") == PlayStationProvider.StableKey(@"\\?\HID#A#7&ABC&0&0000#{x}"));
 
+// 6b-quinquies. HyperX Cloud Flight: voltaje en los bytes 3-4.
+Check("Cloud Flight: 3900 mV ≈ nivel válido", HyperXCloudFlightProvider.Parse([0x21, 0xFF, 0x05, 0x0F, 0x3C, 0, 0, 0]) is { Percent: > 0 and <= 100, Charge: ChargeState.Discharging });
+Check("Cloud Flight: >4107 mV = cargando", HyperXCloudFlightProvider.Parse([0x21, 0xFF, 0x05, 0x10, 0x20, 0, 0, 0]) is { Percent: null, Charge: ChargeState.Charging });
+Check("Cloud Flight: aviso de silencio se ignora", HyperXCloudFlightProvider.Parse([0x65, 0x01, 0, 0, 0]) is null);
+Check("Cloud Flight: curva monótona", HyperXCloudFlightProvider.EstimateLevel(3700) < HyperXCloudFlightProvider.EstimateLevel(3900));
+
 // 6c. Valores aproximados (mandos): no pasan por el filtro de saltos y se muestran con ≈.
 s = new DeviceState { Id = "pad" };
 var pad = new BatteryReading("pad", "Mando", DeviceKind.Controller, 100, ChargeState.Unknown, LinkState.Online, "XInput", Approximate: true);

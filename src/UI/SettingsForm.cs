@@ -355,8 +355,8 @@ public sealed class SettingsForm : Form
         };
         AddRow(layout, "Aviso de batería baja:", low);
 
-        string[] styleNames = [nameof(IconStyle.Minimal), nameof(IconStyle.Classic), nameof(IconStyle.BigNumber)];
-        var style = Combo(["Minimalista (dibujo del dispositivo + número)", "Clásico (cuadro de color)", "Número grande (el más legible)"],
+        string[] styleNames = [nameof(IconStyle.BigNumber), nameof(IconStyle.Minimal), nameof(IconStyle.Classic)];
+        var style = Combo(["Número grande (el más legible, recomendado)", "Minimalista (dibujo del dispositivo + número)", "Clásico (cuadro de color)"],
             Math.Max(0, Array.IndexOf(styleNames, _settings.IconStyle)));
         style.SelectedIndexChanged += (_, _) =>
         {

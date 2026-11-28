@@ -138,7 +138,7 @@ con él se puede añadir soporte.
 |---|---|
 | **Consultar la batería cada** | 15 s, 30 s, 1 min (recomendado), 2 min o 5 min. Un intervalo corto gasta un poco más la batería de los dispositivos. |
 | **Aviso de batería baja** | Notificación al bajar del 10, 15, 20 o 30 %. Avisa una sola vez; vuelve a avisar después de cargarlo. |
-| **Estilo del icono** | **Minimalista** (dibujo del dispositivo + número), **Clásico** (cuadro de color con el número) o **Número grande** (solo el número, en el color del nivel: el más legible con la pantalla al 100 %). |
+| **Estilo del icono** | **Número grande** (por defecto: solo el número, en el color del nivel; el más legible), **Minimalista** (dibujo del dispositivo + número, mejor con la pantalla al 125 % o más) o **Clásico** (cuadro de color con el número). |
 | **Iniciar IvaroVolt con Windows** | Abre IvaroVolt automáticamente al encender el PC. |
 | **Pausar las consultas mientras juegas…** | Activado por defecto. Con un juego o una app a pantalla completa, IvaroVolt no consulta nada (ver «Rendimiento»). |
 | **Registro detallado** | Guarda también los datos técnicos de cada consulta. Solo hace falta para investigar un problema. |

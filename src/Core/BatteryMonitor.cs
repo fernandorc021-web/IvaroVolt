@@ -63,7 +63,8 @@ public sealed class BatteryMonitor : IDisposable
     }
 
     public static IReadOnlyList<IBatteryProvider> DefaultProviders() =>
-        [new LogitechProvider(), new RazerProvider(), new HyperXProvider(), new WlmouseProvider(), new MchoseProvider(),
+        [new LogitechProvider(), new RazerProvider(), new HyperXProvider(), new HyperXCloudFlightProvider(),
+         new WlmouseProvider(), new MchoseProvider(),
          new GameSirProvider(), new PlayStationProvider(), new XInputProvider(), new BluetoothProvider()];
 
     public IReadOnlyList<IBatteryProvider> Providers => _providers;

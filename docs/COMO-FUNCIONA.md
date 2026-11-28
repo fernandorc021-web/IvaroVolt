@@ -114,6 +114,12 @@ Los formatos provienen de la ingeniería inversa publicada por la comunidad (ver
 Con el cargador puesto, un dispositivo que solo informa voltaje marca ~4,2 V sea cual sea su carga: en ese caso se
 muestra «cargando» y se conserva el último nivel conocido.
 
+### HyperX Cloud Flight (VID `0951`, Kingston) — `HyperXCloudFlightProvider`
+
+Receptores `16C4` y `1723`, colección `FF53` o `FF90` con uso `0303`. Informe de salida de 20 bytes `21 FF 05`; la
+respuesta lleva el voltaje en big-endian en los bytes 3–4. Por encima de `0x100B` (4107 mV) está cargando y no hay nivel
+útil; si no, se estima con la curva de HeadsetControl. Se ignoran los avisos `0x64` (encendido/apagado) y `0x65` (silencio).
+
 ### Razer (VID `1532`) — `RazerProvider`
 
 Informe de función de 90 bytes (91 con el ID de informe 0), el mismo que Synapse y OpenRazer:
@@ -374,7 +380,12 @@ o al subir más de 5 puntos por encima del umbral, para no avisar en bucle si el
 - **Panel:** ventana sin bordes, dibujada a mano (`OnPaint`), con esquinas redondeadas de Windows 11
   (`DwmSetWindowAttribute`), sombra, tema claro u oscuro según Windows, y escalado por DPI.
 
-### Números del icono
+### Tamaño y números del icono
+
+El icono se dibuja al tamaño exacto de la bandeja según la escala del monitor de la barra de tareas
+(`GetDpiForWindow(Shell_TrayWnd)` + `GetSystemMetricsForDpi(SM_CXSMICON)`: 16 px al 100 %, 20 al 125 %, 24 al 150 %),
+para que Windows no lo reescale. A 16 px no caben bien un dibujo y un número, así que el estilo por defecto es
+**Número grande** (desde la 0.5.1; quien tenía el minimalista por defecto pasa a este una vez).
 
 Los números se dibujan como trazado (`GraphicsPath.AddString`) con **Bahnschrift SemiBold Condensed** (incluida en
 Windows 10/11; si falta, Segoe UI) y se escalan para ocupar exactamente su recuadro, sin los márgenes de la fuente. Sus

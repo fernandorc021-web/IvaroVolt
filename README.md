@@ -47,9 +47,9 @@ IvaroVolt es **un único `.exe`** que muestra todos tus periféricos en la barra
 
 | Marca | Dispositivos | Estado |
 |---|---|---|
-| **Logitech** | Ratones y teclados en receptores LIGHTSPEED, Unifying y Bolt (G502 X, G903, PRO X SUPERLIGHT, MX…), dispositivos HID++ por cable, y audífonos G533 / G633 / G635 / G733 / G933 / G935 / G PRO / G PRO X / G PRO X 2 | 🧪 Implementado, pendiente de confirmar |
+| **Logitech** | Ratones y teclados en receptores LIGHTSPEED, Unifying y Bolt (G502 X, G903, PRO X SUPERLIGHT, MX…), dispositivos HID++ por cable, y audífonos G533 / G633 / G635 / G733 / G933 / G935 / G PRO / G PRO X / G PRO X 2 | ✅ Probado (G502 LIGHTSPEED y G935, con G HUB abierto) |
 | **Razer** | Ratones HyperSpeed y por cable (Basilisk, Viper, DeathAdder, Naga, Cobra, Pro Click, Orochi…), teclados HyperSpeed (BlackWidow, DeathStalker, Pro Type Ultra) y BlackShark V2 Pro | 🧪 Implementado, pendiente de confirmar |
-| **HyperX** | Pulsefire Haste 2 Wireless; audífonos Cloud II Wireless, Cloud II Core Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha Wireless y Cloud Alpha 2 | 🧪 Implementado, pendiente de confirmar |
+| **HyperX** | Pulsefire Haste 2 Wireless; audífonos Cloud Flight Wireless, Cloud II Wireless, Cloud II Core Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha Wireless y Cloud Alpha 2 | 🧪 Implementado, pendiente de confirmar |
 | **MCHOSE** | V9 Turbo+ (receptor 2.4 GHz) | ✅ Probado en hardware real |
 | **MCHOSE** | V9 Turbo, X9 | 🧪 Implementado |
 | **WLMOUSE** | Beast X Pro (receptor 8K o cable) | ✅ Leído en hardware real |
