@@ -10,6 +10,12 @@ static class Program
     static int Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("Excepción no controlada", e.ExceptionObject as Exception);
+
+        // IvaroVolt.exe --install-update <destino> → paso con permiso de administrador del actualizador (ver Updater).
+        int install = Array.FindIndex(args, a => a.Equals("--install-update", StringComparison.OrdinalIgnoreCase));
+        if (install >= 0)
+            return install + 1 < args.Length ? Updater.InstallUpdate(args[install + 1]) : 1;
+
         Migration.FromPreviousName();
 
         // IvaroVolt.exe --diag [ruta]  → genera el informe de diagnóstico sin abrir la bandeja.

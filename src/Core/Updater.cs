@@ -101,20 +101,86 @@ public static class Updater
             if (actual != expected) throw new InvalidDataException("La descarga no coincide con la publicada (SHA-256). No se instaló.");
         }
 
-        string old = current + ".old";
-        if (File.Exists(old)) File.Delete(old);
-        File.Move(current, old);              // el .exe en uso se puede renombrar
         try
         {
-            File.Move(download, current);
+            Replace(current, download, move: true);
         }
-        catch
+        catch (UnauthorizedAccessException e)
         {
-            File.Move(old, current);          // si algo falla, se deja todo como estaba
-            throw;
+            // Carpeta protegida (p. ej. «Archivos de programa»): solo ese paso se repite con permiso de administrador.
+            Log.Info($"Sin permiso para reemplazar {current} ({e.Message}); se pide permiso de administrador");
+            ReplaceElevated(current, download);
         }
         Log.Info($"Actualizado a {release.Version}; se reinicia");
         return current;
+    }
+
+    /// <summary>
+    /// Pone «source» en el lugar de «target»: el .exe en uso se renombra a «.old» (Windows lo permite aunque esté
+    /// abierto) y, si algo falla, se deja todo como estaba.
+    /// </summary>
+    static void Replace(string target, string source, bool move)
+    {
+        string old = target + ".old";
+        if (File.Exists(old)) File.Delete(old);
+        File.Move(target, old);
+        try
+        {
+            if (move) File.Move(source, target);
+            else File.Copy(source, target);
+        }
+        catch
+        {
+            File.Move(old, target);
+            throw;
+        }
+    }
+
+    /// <summary>Abre la versión descargada con permiso de administrador y «--install-update» para que haga el reemplazo.</summary>
+    static void ReplaceElevated(string target, string download)
+    {
+        Process? helper;
+        try
+        {
+            helper = Process.Start(new ProcessStartInfo(download, $"--install-update \"{target}\"")
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+            });
+        }
+        catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223)
+        {
+            throw new InvalidOperationException(
+                $"IvaroVolt está en una carpeta protegida ({Path.GetDirectoryName(target)}) y no se dio el permiso de administrador.");
+        }
+        if (helper is null) throw new InvalidOperationException("No se pudo abrir el instalador de la actualización.");
+        using (helper)
+        {
+            helper.WaitForExit();
+            if (helper.ExitCode != 0)
+                throw new InvalidOperationException(
+                    $"No se pudo reemplazar {target} ni con permiso de administrador (código {helper.ExitCode}). Revisa el registro de IvaroVolt.");
+        }
+    }
+
+    /// <summary>
+    /// Modo «--install-update destino»: lo ejecuta la versión descargada, con permiso de administrador, para copiarse
+    /// sobre el .exe instalado. Devuelve 0 si lo logró.
+    /// </summary>
+    public static int InstallUpdate(string target)
+    {
+        try
+        {
+            string source = Environment.ProcessPath ?? throw new InvalidOperationException("No se encuentra el .exe en uso.");
+            Replace(target, source, move: false);
+            Log.Info($"Actualización instalada con permiso de administrador en {target}");
+            return 0;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"No se pudo instalar la actualización en {target}", e);
+            return 2;
+        }
     }
 
     /// <summary>Abre la versión nueva; la actual debe cerrarse justo después.</summary>
