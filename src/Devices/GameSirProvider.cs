@@ -127,6 +127,11 @@ public sealed class GameSirProvider : IBatteryProvider
         return (Math.Min((int)battery, 100), battery >= 100 ? ChargeState.Full : ChargeState.Discharging);
     }
 
+    /// <summary>
+    /// Pide el informe 0x12. Algunos modelos (p. ej. el G7 Pro edición Xbox, 3537:100A) no usan ID de informe en esa
+    /// colección: Windows rechaza un primer byte 0F y hay que mandar 00 0F 0B. Se prueban las formas en orden y se deja
+    /// constancia de cada intento en el registro detallado para el diagnóstico.
+    /// </summary>
     BatteryReading QueryState(HidInfo info, string name)
     {
         using var channel = HidChannel.Open(info);
@@ -134,36 +139,66 @@ public sealed class GameSirProvider : IBatteryProvider
         {
             using var reader = new HidMultiReader(channel);
             reader.Drain(8);
-            var request = new byte[Math.Max(channel.Info.OutputLength, StatusRequest.Length)];
-            StatusRequest.CopyTo(request, 0);
-            if (channel.Write(request, 300))
+            int length = Math.Max(channel.Info.OutputLength, StatusRequest.Length + 1);
+            var withId = new byte[length];
+            StatusRequest.CopyTo(withId, 0);
+            var withoutId = new byte[length];
+            StatusRequest.CopyTo(withoutId, 1);
+
+            var attempts = new (string Label, Func<bool> Send)[]
             {
-                long deadline = Environment.TickCount64 + 1000;
-                for (int i = 0; i < 40; i++)
+                ("0F 0B", () => channel.Write(withId, 300)),
+                ("00 0F 0B", () => channel.Write(withoutId, 300)),
+                ("0F 0B por control", () => channel.SetOutputReport(withId)),
+                ("00 0F 0B por control", () => channel.SetOutputReport(withoutId)),
+            };
+            foreach (var (label, send) in attempts)
+            {
+                if (!send())
                 {
-                    int remaining = (int)(deadline - Environment.TickCount64);
-                    if (remaining <= 0) break;
-                    var frame = reader.Next(remaining);
-                    if (frame is null) break;
-                    if (i < 3) Log.Debug($"GameSir {info.Pid:X4} <- {Log.Hex(frame, 8)} … [35..36] {Log.Hex(frame.Length > LevelByte ? frame[ChargeByte..(LevelByte + 1)] : null)}");
-                    var parsed = ParseState(frame);
-                    if (parsed is { } p)
-                    {
-                        var charge = p.Charging ? (p.Percent >= 100 ? ChargeState.Full : ChargeState.Charging) : ChargeState.Discharging;
-                        return new BatteryReading("", name, DeviceKind.Controller, p.Percent, charge, LinkState.Online, Name);
-                    }
+                    Log.Debug($"GameSir {info.Pid:X4} -> {label}: no se pudo enviar (error {channel.LastWriteError})");
+                    continue;
                 }
+                Log.Debug($"GameSir {info.Pid:X4} -> {label}: enviado");
+                if (WaitState(reader, info, name, 1000) is { } reading) return reading;
             }
         }
         return new BatteryReading("", name, DeviceKind.Controller, null, ChargeState.Unknown, LinkState.NoResponse, Name);
     }
 
-    /// <summary>Informe 0x12: [35] estado de carga (1 = cargando) y [36] batería en %. Un informe todo a cero se ignora.</summary>
+    BatteryReading? WaitState(HidMultiReader reader, HidInfo info, string name, int timeoutMs)
+    {
+        long deadline = Environment.TickCount64 + timeoutMs;
+        int frames = 0;
+        for (int i = 0; i < 40; i++)
+        {
+            int remaining = (int)(deadline - Environment.TickCount64);
+            if (remaining <= 0) break;
+            var frame = reader.Next(remaining);
+            if (frame is null) break;
+            frames++;
+            if (i < 3) Log.Debug($"GameSir {info.Pid:X4} <- {Log.Hex(frame, 40)}");
+            if (ParseState(frame) is { } p)
+            {
+                var charge = p.Charging ? (p.Percent >= 100 ? ChargeState.Full : ChargeState.Charging) : ChargeState.Discharging;
+                return new BatteryReading("", name, DeviceKind.Controller, p.Percent, charge, LinkState.Online, Name);
+            }
+        }
+        if (frames == 0) Log.Debug($"GameSir {info.Pid:X4}: sin respuesta en {timeoutMs} ms");
+        return null;
+    }
+
+    /// <summary>
+    /// Informe 0x12: [35] estado de carga (1 = cargando) y [36] batería en %. Un informe todo a cero se ignora.
+    /// En colecciones sin ID de informe Windows antepone un 00, así que todo va un byte más adelante.
+    /// </summary>
     internal static (int Percent, bool Charging)? ParseState(byte[] frame)
     {
-        if (frame.Length <= LevelByte || frame[0] != StateReport) return null;
-        if (frame[LevelByte] > 100) return null;
-        if (frame[ChargeByte] == 0 && frame[LevelByte] == 0) return null; // se envía antes del real al cargar
-        return (frame[LevelByte], frame[ChargeByte] == 1);
+        int shift = frame.Length > 1 && frame[0] == 0x00 && frame[1] == StateReport ? 1 : 0;
+        if (frame.Length <= LevelByte + shift || frame[shift] != StateReport) return null;
+        byte level = frame[LevelByte + shift], charging = frame[ChargeByte + shift];
+        if (level > 100) return null;
+        if (charging == 0 && level == 0) return null; // se envía antes del real al cargar
+        return (level, charging == 1);
     }
 }

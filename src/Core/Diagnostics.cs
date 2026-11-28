@@ -40,7 +40,7 @@ public static class Diagnostics
             .Select(p => p.ProcessName)
             .Where(n => !n.Equals("IvaroVolt", StringComparison.OrdinalIgnoreCase))
             .Where(n => System.Text.RegularExpressions.Regex.IsMatch(n,
-                "wlmouse|wl ?hub|mchose|m ?hub|hub|ghub|synapse|armoury|ngenuity|icue|steelseries|razer|logi",
+                "wlmouse|wl ?hub|mchose|m ?hub|hub|ghub|synapse|armoury|ngenuity|icue|steelseries|razer|logi|gamesir|nexus",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order()

@@ -101,6 +101,9 @@ internal static unsafe class Win32
     public static extern bool HidD_GetFeature(SafeFileHandle h, byte[] buffer, int length);
 
     [DllImport("hid.dll", SetLastError = true)]
+    public static extern bool HidD_SetOutputReport(SafeFileHandle h, byte[] buffer, int length);
+
+    [DllImport("hid.dll", SetLastError = true)]
     public static extern bool HidD_GetProductString(SafeFileHandle h, byte[] buffer, int length);
 
     [DllImport("hid.dll", SetLastError = true)]

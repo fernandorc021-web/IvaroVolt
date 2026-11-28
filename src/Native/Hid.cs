@@ -200,18 +200,35 @@ public sealed unsafe class HidChannel : IDisposable
 
     public byte[]? Read(int timeoutMs) => EndRead(BeginRead(), timeoutMs);
 
+    /// <summary>Error de Windows de la última escritura fallida (1460 = tiempo agotado), para el diagnóstico.</summary>
+    public int LastWriteError { get; private set; }
+
     /// <summary>Envía un informe de salida (el primer byte es el ID de informe).</summary>
     public bool Write(byte[] report, int timeoutMs)
     {
         using var io = new PendingIo(_handle, report.Length);
         report.AsSpan().CopyTo(new Span<byte>(io.Buffer, io.Length));
-        if (!Win32.WriteFile(_handle, io.Buffer, report.Length, IntPtr.Zero, io.Overlapped)
-            && Marshal.GetLastWin32Error() != Win32.ERROR_IO_PENDING)
+        if (!Win32.WriteFile(_handle, io.Buffer, report.Length, IntPtr.Zero, io.Overlapped))
         {
-            io.MarkFailed();
-            return false;
+            int error = Marshal.GetLastWin32Error();
+            if (error != Win32.ERROR_IO_PENDING)
+            {
+                LastWriteError = error;
+                io.MarkFailed();
+                return false;
+            }
         }
-        return io.Wait(timeoutMs) > 0;
+        if (io.Wait(timeoutMs) > 0) return true;
+        LastWriteError = 1460;
+        return false;
+    }
+
+    /// <summary>Envía un informe de salida por la vía de control (HidD_SetOutputReport) en vez de la de interrupción.</summary>
+    public bool SetOutputReport(byte[] report)
+    {
+        if (Win32.HidD_SetOutputReport(_handle, report, report.Length)) return true;
+        LastWriteError = Marshal.GetLastWin32Error();
+        return false;
     }
 
     public bool SetFeature(byte[] report) => Win32.HidD_SetFeature(_handle, report, report.Length);
