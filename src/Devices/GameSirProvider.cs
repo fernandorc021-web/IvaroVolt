@@ -23,6 +23,7 @@ public sealed class GameSirProvider : IBatteryProvider
 
     static readonly Dictionary<ushort, string> Models = new()
     {
+        [0x100A] = "GameSir G7 Pro",   // edición Xbox («G7 Pro XBox» en GameSir Nexus); no contesta a 0F 0B
         [0x100B] = "GameSir Cyclone 2", [0x0575] = "GameSir Cyclone 2",
         [0x10B7] = "GameSir G7 Pro", [0x10B9] = "GameSir G7 Pro", [0x10CB] = "GameSir G7 Pro", [0x10CC] = "GameSir G7 Pro",
         [0x10CD] = "GameSir G7 Pro", [0x10CE] = "GameSir G7 Pro",
@@ -64,6 +65,18 @@ public sealed class GameSirProvider : IBatteryProvider
 
             if (!results.TryGetValue(id, out var existing) || existing.Link != LinkState.Online)
                 results[id] = reading;
+        }
+
+        // Modo Xbox (GIP), p. ej. con GameSir Nexus abierto: Windows puede dar la batería real del mando. Se usa para los
+        // que no contestaron por HID y para los que en ese modo ya no muestran su colección HID.
+        foreach (var (pid, wgiName, percent, charge) in GamingInput.GameSir())
+        {
+            string name = Models.TryGetValue(pid, out var n) ? n : SapJoyModels.TryGetValue(pid, out var s) ? s
+                        : string.IsNullOrEmpty(wgiName) ? "Mando GameSir" : wgiName;
+            string id = $"gamesir:{name.ToLowerInvariant().Replace(' ', '-')}";
+            if (results.TryGetValue(id, out var existing) && existing.Link == LinkState.Online) continue;
+            results[id] = new BatteryReading(id, name, DeviceKind.Controller, percent, charge, LinkState.Online, Name);
+            _silent[pid] = 0;
         }
         return results.Values;
     }
